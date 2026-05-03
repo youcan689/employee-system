@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.employee.mapper.EmployeeMapper">
+
+    <!-- ============================================================
+         ResultMap: 欄位 <-> 物件屬性 對應
+         ============================================================ -->
+    <resultMap id="EmployeeResultMap" type="com.example.employee.model.Employee">
+        <id     column="EMP_ID"    property="empId"/>
+        <result column="EMP_NAME"  property="empName"/>
+        <result column="DEPT_ID"   property="deptId"/>
+        <result column="DEPT_NAME" property="deptName"/>
+        <result column="EMAIL"     property="email"/>
+        <result column="PHONE"     property="phone"/>
+        <result column="POSITION"  property="position"/>
+        <result column="SALARY"    property="salary"/>
+        <result column="HIRE_DATE" property="hireDate"/>
+        <result column="STATUS"    property="status"/>
+        <result column="CREATED_AT" property="createdAt"/>
+        <result column="UPDATED_AT" property="updatedAt"/>
+    </resultMap>
+
+    <!-- ============================================================
+         查詢所有員工（JOIN 部門）
+         ============================================================ -->
+    <select id="findAll" resultMap="EmployeeResultMap">
+        SELECT
+            E.EMP_ID,
+            E.EMP_NAME,
+            E.DEPT_ID,
+            D.DEPT_NAME,
+            E.EMAIL,
+            E.PHONE,
+            E.POSITION,
+            E.SALARY,
+            E.HIRE_DATE,
+            E.STATUS,
+            E.CREATED_AT,
+            E.UPDATED_AT
+        FROM EMPLOYEE E
+        LEFT JOIN DEPARTMENT D ON E.DEPT_ID = D.DEPT_ID
+        WHERE E.STATUS = 'ACTIVE'
+        ORDER BY E.EMP_ID
+    </select>
+
+    <!-- ============================================================
+         動態條件查詢（MyBatis <if> 動態 SQL）
+         ============================================================ -->
+    <select id="search" resultMap="EmployeeResultMap">
+        SELECT
+            E.EMP_ID,
+            E.EMP_NAME,
+            E.DEPT_ID,
+            D.DEPT_NAME,
+            E.EMAIL,
+            E.PHONE,
+            E.POSITION,
+            E.SALARY,
+            E.HIRE_DATE,
+            E.STATUS,
+            E.CREATED_AT,
+            E.UPDATED_AT
+        FROM EMPLOYEE E
+        LEFT JOIN DEPARTMENT D ON E.DEPT_ID = D.DEPT_ID
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    E.EMP_NAME LIKE CONCAT('%', #{keyword}, '%')
+                    OR E.EMP_ID LIKE CONCAT('%', #{keyword}, '%')
+                    OR E.POSITION LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+            <if test="deptId != null and deptId != ''">
+                AND E.DEPT_ID = #{deptId}
+            </if>
+            <if test="status != null and status != ''">
+                AND E.STATUS = #{status}
+            </if>
+            <if test="status == null or status == ''">
+                AND E.STATUS = 'ACTIVE'
+            </if>
+        </where>
+        ORDER BY E.EMP_ID
+    </select>
+
+    <!-- ============================================================
+         依 ID 查詢
+         ============================================================ -->
+    <select id="findById" resultMap="EmployeeResultMap">
+        SELECT
+            E.EMP_ID, E.EMP_NAME, E.DEPT_ID, D.DEPT_NAME,
+            E.EMAIL, E.PHONE, E.POSITION, E.SALARY,
+            E.HIRE_DATE, E.STATUS, E.CREATED_AT, E.UPDATED_AT
+        FROM EMPLOYEE E
+        LEFT JOIN DEPARTMENT D ON E.DEPT_ID = D.DEPT_ID
+        WHERE E.EMP_ID = #{empId}
+    </select>
+
+    <!-- ============================================================
+         新增員工
+         ============================================================ -->
+    <insert id="insert" parameterType="com.example.employee.model.Employee">
+        INSERT INTO EMPLOYEE (
+            EMP_ID, EMP_NAME, DEPT_ID, EMAIL, PHONE,
+            POSITION, SALARY, HIRE_DATE, STATUS, CREATED_AT, UPDATED_AT
+        ) VALUES (
+            #{empId}, #{empName}, #{deptId}, #{email}, #{phone},
+            #{position}, #{salary}, #{hireDate}, 'ACTIVE',
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <!-- ============================================================
+         更新員工（動態 SET）
+         ============================================================ -->
+    <update id="update" parameterType="com.example.employee.model.Employee">
+        UPDATE EMPLOYEE
+        <set>
+            <if test="empName != null">EMP_NAME = #{empName},</if>
+            <if test="deptId  != null">DEPT_ID  = #{deptId},</if>
+            <if test="email   != null">EMAIL    = #{email},</if>
+            <if test="phone   != null">PHONE    = #{phone},</if>
+            <if test="position != null">POSITION = #{position},</if>
+            <if test="salary  != null">SALARY   = #{salary},</if>
+            <if test="hireDate != null">HIRE_DATE = #{hireDate},</if>
+            UPDATED_AT = CURRENT_TIMESTAMP
+        </set>
+        WHERE EMP_ID = #{empId}
+    </update>
+
+    <!-- ============================================================
+         邏輯刪除（Status 改為 INACTIVE）
+         ============================================================ -->
+    <update id="deleteById">
+        UPDATE EMPLOYEE SET STATUS = 'INACTIVE', UPDATED_AT = CURRENT_TIMESTAMP
+        WHERE EMP_ID = #{empId}
+    </update>
+
+    <!-- ============================================================
+         各部門人數統計
+         ============================================================ -->
+    <select id="countByDept" resultType="map">
+        SELECT
+            D.DEPT_NAME AS "deptName",
+            COUNT(E.EMP_ID) AS "empCount"
+        FROM DEPARTMENT D
+        LEFT JOIN EMPLOYEE E ON D.DEPT_ID = E.DEPT_ID AND E.STATUS = 'ACTIVE'
+        GROUP BY D.DEPT_NAME
+        ORDER BY "empCount" DESC
+    </select>
+
+    <!-- ============================================================
+         查詢在職人數
+         ============================================================ -->
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM EMPLOYEE WHERE STATUS = 'ACTIVE'
+    </select>
+
+</mapper>

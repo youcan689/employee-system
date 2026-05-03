@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-TW" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>員工管理系統 | Employee Management System</title>
+    <meta name="description" content="企業員工管理系統，支援員工查詢、新增、修改、刪除與部門統計">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+
+<!-- ===== 導覽列 ===== -->
+<nav class="navbar">
+    <div class="nav-brand">
+        <span class="nav-icon">🏢</span>
+        <span class="nav-title">員工管理系統</span>
+    </div>
+    <div class="nav-links">
+        <a href="/" class="nav-link active">📊 儀表板</a>
+        <a href="/employees" class="nav-link">👥 員工管理</a>
+    </div>
+</nav>
+
+<!-- ===== 主要內容 ===== -->
+<main class="main-content">
+    <div class="page-header">
+        <h1>儀表板 Dashboard</h1>
+        <p class="subtitle">歡迎使用員工管理系統</p>
+    </div>
+
+    <!-- 統計卡片 -->
+    <div class="stats-grid">
+        <div class="stat-card primary">
+            <div class="stat-icon">👥</div>
+            <div class="stat-info">
+                <div class="stat-value" th:text="${totalEmp}">0</div>
+                <div class="stat-label">在職員工</div>
+            </div>
+        </div>
+        <div class="stat-card success">
+            <div class="stat-icon">🏗️</div>
+            <div class="stat-info">
+                <div class="stat-value" th:text="${departments.size()}">0</div>
+                <div class="stat-label">部門數量</div>
+            </div>
+        </div>
+        <div class="stat-card warning">
+            <div class="stat-icon">📋</div>
+            <div class="stat-info">
+                <div class="stat-value">3</div>
+                <div class="stat-label">待審假單</div>
+            </div>
+        </div>
+        <div class="stat-card info">
+            <div class="stat-icon">✅</div>
+            <div class="stat-info">
+                <div class="stat-value">99.2%</div>
+                <div class="stat-label">系統穩定性</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 部門分佈 -->
+    <div class="content-grid">
+        <div class="card">
+            <div class="card-header">
+                <h2>📊 各部門人數</h2>
+            </div>
+            <div class="card-body">
+                <div id="deptChart"></div>
+                <div class="dept-list">
+                    <div th:each="stat : ${deptStats}" class="dept-item">
+                        <span class="dept-name" th:text="${stat.deptName}">部門</span>
+                        <div class="dept-bar-wrap">
+                            <div class="dept-bar"
+                                 th:style="'width:' + (${stat.empCount} * 14) + '%'"
+                                 th:attr="data-count=${stat.empCount}">
+                            </div>
+                        </div>
+                        <span class="dept-count" th:text="${stat.empCount} + ' 人'">0 人</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2>🏗️ 部門清單</h2>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>代碼</th>
+                            <th>部門名稱</th>
+                            <th>主管</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="dept : ${departments}">
+                            <td><span class="badge" th:text="${dept.deptId}">IT</span></td>
+                            <td th:text="${dept.deptName}">部門名稱</td>
+                            <td th:text="${dept.manager}">主管</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 快速連結 -->
+    <div class="quick-actions">
+        <a href="/employees" class="action-btn primary">
+            <span>👥</span> 管理員工
+        </a>
+        <a href="/h2-console" target="_blank" class="action-btn secondary">
+            <span>🗄️</span> H2 資料庫控制台
+        </a>
+    </div>
+</main>
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

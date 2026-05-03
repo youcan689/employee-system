@@ -1,0 +1,44 @@
+-- =============================================
+-- 預設資料: 部門
+-- =============================================
+INSERT INTO DEPARTMENT (DEPT_ID, DEPT_NAME, MANAGER) VALUES ('IT', '資訊技術部', '陳大明');
+INSERT INTO DEPARTMENT (DEPT_ID, DEPT_NAME, MANAGER) VALUES ('HR', '人力資源部', '林美玲');
+INSERT INTO DEPARTMENT (DEPT_ID, DEPT_NAME, MANAGER) VALUES ('FIN', '財務部', '王志偉');
+INSERT INTO DEPARTMENT (DEPT_ID, DEPT_NAME, MANAGER) VALUES ('MKT', '行銷部', '張小惠');
+INSERT INTO DEPARTMENT (DEPT_ID, DEPT_NAME, MANAGER) VALUES ('OPS', '營運部', '李建志');
+
+-- =============================================
+-- 預設資料: 員工
+-- =============================================
+INSERT INTO EMPLOYEE (EMP_ID, EMP_NAME, DEPT_ID, EMAIL, PHONE, POSITION, SALARY, HIRE_DATE, STATUS)
+VALUES ('E001', '陳大明', 'IT', 'daming.chen@example.com', '0912345678', '資深工程師', 75000, '2020-03-15', 'ACTIVE');
+
+INSERT INTO EMPLOYEE (EMP_ID, EMP_NAME, DEPT_ID, EMAIL, PHONE, POSITION, SALARY, HIRE_DATE, STATUS)
+VALUES ('E002', '林美玲', 'HR', 'meiling.lin@example.com', '0923456789', '人資專員', 45000, '2021-06-01', 'ACTIVE');
+
+INSERT INTO EMPLOYEE (EMP_ID, EMP_NAME, DEPT_ID, EMAIL, PHONE, POSITION, SALARY, HIRE_DATE, STATUS)
+VALUES ('E003', '王志偉', 'FIN', 'zhiwei.wang@example.com', '0934567890', '會計師', 55000, '2019-09-20', 'ACTIVE');
+
+INSERT INTO EMPLOYEE (EMP_ID, EMP_NAME, DEPT_ID, EMAIL, PHONE, POSITION, SALARY, HIRE_DATE, STATUS)
+VALUES ('E004', '張小惠', 'MKT', 'xiaohui.zhang@example.com', '0945678901', '行銷經理', 65000, '2018-01-10', 'ACTIVE');
+
+INSERT INTO EMPLOYEE (EMP_ID, EMP_NAME, DEPT_ID, EMAIL, PHONE, POSITION, SALARY, HIRE_DATE, STATUS)
+VALUES ('E005', '李建志', 'OPS', 'jianzhi.li@example.com', '0956789012', '營運主任', 60000, '2022-04-05', 'ACTIVE');
+
+INSERT INTO EMPLOYEE (EMP_ID, EMP_NAME, DEPT_ID, EMAIL, PHONE, POSITION, SALARY, HIRE_DATE, STATUS)
+VALUES ('E006', '吳雅婷', 'IT', 'yating.wu@example.com', '0967890123', '前端工程師', 50000, '2023-07-18', 'ACTIVE');
+
+INSERT INTO EMPLOYEE (EMP_ID, EMP_NAME, DEPT_ID, EMAIL, PHONE, POSITION, SALARY, HIRE_DATE, STATUS)
+VALUES ('E007', '劉俊傑', 'IT', 'junjie.liu@example.com', '0978901234', '後端工程師', 55000, '2023-02-28', 'ACTIVE');
+
+-- =============================================
+-- 預設資料: 請假記錄
+-- =============================================
+INSERT INTO EMP_LEAVE_RECORD (EMP_ID, LEAVE_TYPE, START_DATE, END_DATE, DAYS, REASON, STATUS)
+VALUES ('E001', '年假', '2024-01-15', '2024-01-16', 2, '家庭出遊', 'APPROVED');
+
+INSERT INTO EMP_LEAVE_RECORD (EMP_ID, LEAVE_TYPE, START_DATE, END_DATE, DAYS, REASON, STATUS)
+VALUES ('E002', '病假', '2024-02-20', '2024-02-21', 2, '感冒就醫', 'APPROVED');
+
+INSERT INTO EMP_LEAVE_RECORD (EMP_ID, LEAVE_TYPE, START_DATE, END_DATE, DAYS, REASON, STATUS)
+VALUES ('E006', '事假', '2024-03-10', '2024-03-10', 1, '個人事務', 'PENDING');

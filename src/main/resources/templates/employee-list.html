@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-TW" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>員工管理 | Employee Management System</title>
+    <meta name="description" content="員工資料查詢與 CRUD 管理介面 - Vue 3 版本">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <!-- ✅ Vue 3 CDN（不需要 npm！直接在 <head> 引入就能用） -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+<body>
+
+<!-- ===== 導覽列 ===== -->
+<nav class="navbar">
+    <div class="nav-brand">
+        <span class="nav-icon">🏢</span>
+        <span class="nav-title">員工管理系統</span>
+    </div>
+    <div class="nav-links">
+        <a href="/" class="nav-link">📊 儀表板</a>
+        <a href="/employees" class="nav-link active">👥 員工管理</a>
+    </div>
+</nav>
+
+<!--
+  ╔══════════════════════════════════════════════════════╗
+  ║  Vue 3 應用程式的「根元素」                          ║
+  ║  id="app" 告訴 Vue：「這個 div 裡面的內容我來管！」  ║
+  ╚══════════════════════════════════════════════════════╝
+-->
+<main class="main-content" id="app">
+    <div class="page-header">
+        <h1>👥 員工管理</h1>
+        <!-- v-on:click="openModal('add')" → 點按鈕時呼叫 Vue 裡的函式 -->
+        <!-- @click 是 v-on:click 的縮寫，兩個完全一樣，Vue 習慣用 @ -->
+        <button id="btnAdd" class="btn btn-primary" @click="openModal('add')">＋ 新增員工</button>
+    </div>
+
+    <!-- ===== 搜尋列 ===== -->
+    <div class="search-bar card">
+        <div class="search-group">
+            <!--
+              v-model="searchKeyword"
+              → 輸入框的值 和 Vue 裡的 searchKeyword 變數「雙向綁定」
+              → 你打字，searchKeyword 自動更新；searchKeyword 改了，輸入框也自動更新
+            -->
+            <input type="text"
+                   id="searchKeyword"
+                   class="form-control"
+                   v-model="searchKeyword"
+                   placeholder="🔍 搜尋姓名、員工編號、職稱..."
+                   @keyup.enter="loadEmployees">
+            <!-- @keyup.enter → 按 Enter 鍵時觸發搜尋，.enter 是 Vue 的「修飾符」 -->
+        </div>
+        <div class="search-group">
+            <select id="searchDept" class="form-control" v-model="searchDept">
+                <option value="">所有部門</option>
+                <!--
+                  v-for="dept in departments"
+                  → 從 departments 陣列裡，每一個 dept 產生一個 <option>
+                  :key="dept.deptId" → Vue 需要 key 來追蹤每個元素
+                  :value="dept.deptId" → : 開頭表示「這個值是 JS 表達式」
+                -->
+                <option v-for="dept in departments"
+                        :key="dept.deptId"
+                        :value="dept.deptId">
+                    {{ dept.deptName }}
+                    <!-- {{ }} 雙花括號 → 把變數的值「印」在 HTML 裡 -->
+                </option>
+            </select>
+        </div>
+        <div class="search-group">
+            <button id="btnSearch" class="btn btn-primary" @click="loadEmployees">搜尋</button>
+            <button id="btnReset" class="btn btn-secondary" @click="resetSearch">重置</button>
+        </div>
+    </div>
+
+    <!-- ===== 員工列表 ===== -->
+    <div class="card">
+        <div class="card-header">
+            <h2>員工列表</h2>
+            <!--
+              {{ totalCount }} → 顯示 totalCount 這個 Vue 資料
+              資料變了，這裡自動更新，完全不需要手動操作！
+            -->
+            <span id="totalCount" class="badge-count">共 {{ totalCount }} 筆</span>
+        </div>
+        <div class="card-body">
+            <!-- v-if="loading" → 只有 loading 是 true 時才顯示 -->
+            <div id="loadingOverlay" class="loading" v-if="loading">載入中...</div>
+
+            <table class="table" id="employeeTable">
+                <thead>
+                    <tr>
+                        <th>員工編號</th>
+                        <th>姓名</th>
+                        <th>部門</th>
+                        <th>職稱</th>
+                        <th>電子郵件</th>
+                        <th>薪資</th>
+                        <th>到職日</th>
+                        <th>狀態</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!--
+                      v-for="emp in employees" → 迴圈，每個員工產生一行 <tr>
+                      不用 jQuery 手動 append，Vue 幫你搞定！
+                    -->
+                    <tr v-for="emp in employees" :key="emp.empId">
+                        <td><span class="badge">{{ emp.empId }}</span></td>
+                        <td><strong>{{ emp.empName }}</strong></td>
+                        <td>{{ emp.deptName || emp.deptId }}</td>
+                        <td>{{ emp.position || '-' }}</td>
+                        <td>{{ emp.email || '-' }}</td>
+                        <td>{{ formatSalary(emp.salary) }}</td>
+                        <td>{{ formatDate(emp.hireDate) }}</td>
+                        <td>
+                            <!--
+                              三元運算子：條件 ? 真 : 假
+                              emp.status === 'ACTIVE' → 在職 → 顯示「在職」標籤
+                            -->
+                            <span v-if="emp.status === 'ACTIVE'" class="badge-status active">在職</span>
+                            <span v-else class="badge-status inactive">離職</span>
+                        </td>
+                        <td>
+                            <div class="btn-group">
+                                <button class="btn btn-sm btn-secondary"
+                                        @click="openModal('edit', emp.empId)">✏️ 編輯</button>
+                                <button class="btn btn-sm btn-danger"
+                                        @click="deleteEmployee(emp.empId, emp.empName)">🗑️ 刪除</button>
+                            </div>
+                        </td>
+                    </tr>
+                    <!-- v-if="!loading && employees.length === 0" → 沒資料時顯示提示 -->
+                    <tr v-if="!loading && employees.length === 0">
+                        <td colspan="9" style="text-align:center;color:#64748b;padding:2rem;">查無資料</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ===== 新增/編輯 Modal ===== -->
+    <!-- v-show="showModal" → showModal 為 true 就顯示，false 就隱藏 -->
+    <div id="empModal" class="modal" v-show="showModal">
+        <div class="modal-backdrop" @click="closeModal"></div>
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <!-- {{ modalTitle }} → 自動顯示「新增員工」或「編輯員工」 -->
+                <h3 id="modalTitle">{{ modalTitle }}</h3>
+                <button class="modal-close" @click="closeModal">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="empForm" @submit.prevent>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="empId">員工編號 <span class="required">*</span></label>
+                            <!-- v-model="form.empId" → 輸入框和 form.empId 雙向綁定 -->
+                            <!-- :disabled="editMode === 'edit'" → 編輯模式時禁用（不可修改 ID） -->
+                            <input type="text" id="empId" class="form-control"
+                                   v-model="form.empId"
+                                   :disabled="editMode === 'edit'"
+                                   placeholder="例: E008" maxlength="20">
+                        </div>
+                        <div class="form-group">
+                            <label for="empName">姓名 <span class="required">*</span></label>
+                            <input type="text" id="empName" class="form-control"
+                                   v-model="form.empName"
+                                   placeholder="員工姓名" maxlength="50">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="deptId">部門 <span class="required">*</span></label>
+                            <select id="deptId" class="form-control" v-model="form.deptId">
+                                <option value="">請選擇部門</option>
+                                <option v-for="dept in departments"
+                                        :key="dept.deptId"
+                                        :value="dept.deptId">{{ dept.deptName }}</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="position">職稱</label>
+                            <input type="text" id="position" class="form-control"
+                                   v-model="form.position"
+                                   placeholder="例: 後端工程師">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="email">電子郵件</label>
+                            <input type="email" id="email" class="form-control"
+                                   v-model="form.email"
+                                   placeholder="email@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">電話</label>
+                            <input type="text" id="phone" class="form-control"
+                                   v-model="form.phone"
+                                   placeholder="09XXXXXXXX">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="salary">薪資（月）</label>
+                            <input type="number" id="salary" class="form-control"
+                                   v-model.number="form.salary"
+                                   placeholder="例: 50000" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="hireDate">到職日</label>
+                            <input type="date" id="hireDate" class="form-control"
+                                   v-model="form.hireDate">
+                        </div>
+                    </div>
+
+                    <!-- v-show="formError" → 有錯誤訊息才顯示 -->
+                    <div id="formError" class="alert alert-error" v-show="formError">
+                        {{ formError }}
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button id="btnCancel" class="btn btn-secondary" @click="closeModal">取消</button>
+                <!-- :disabled="saving" → 儲存中時禁用按鈕，防止重複點擊 -->
+                <button id="btnSave" class="btn btn-primary"
+                        :disabled="saving"
+                        @click="saveEmployee">
+                    {{ saving ? '儲存中...' : '儲存' }}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 通知（Vue 控制顯示） -->
+    <div id="toast" v-show="toast.show" :class="['toast-msg', toast.type]">
+        {{ toast.message }}
+    </div>
+
+</main><!-- end #app -->
+
+<!-- Thymeleaf 把部門資料傳給 JS（這是後端和前端之間的橋樑） -->
+<!-- th:inline="javascript" 讓 Thymeleaf 可以把 Java 資料注入 JavaScript -->
+<script th:inline="javascript">
+    // Thymeleaf 把後端的部門清單「印」到這個 JS 變數裡
+    // 這樣 Vue 就知道有哪些部門，不用再發一次 API 請求
+    var DEPARTMENTS = /*[[${departments}]]*/ [];
+</script>
+
+<!--
+  ╔══════════════════════════════════════════════╗
+  ║  Vue 3 應用程式主程式（已改 CDN 引入方式）  ║
+  ╚══════════════════════════════════════════════╝
+-->
+<script th:src="@{/js/employee-vue.js}"></script>
+
+</body>
+</html>

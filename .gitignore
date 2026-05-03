@@ -1,0 +1,25 @@
+# Maven build output
+target/
+*.class
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Spring Boot logs
+*.log
+logs/
+
+# Application secrets (avoid leaking DB passwords)
+src/main/resources/application-local.properties
+src/main/resources/application-prod.properties
